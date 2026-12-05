@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://kynkids.vercel.app/sitemap.xml
+Sitemap: https://kynkids.reportdrop.workers.dev/sitemap.xml

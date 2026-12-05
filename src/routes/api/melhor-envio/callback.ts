@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { SITE_URL } from "@/lib/site";
 
-const REDIRECT_URI = process.env['MELHOR_ENVIO_REDIRECT_URI']
-  || "https://kynkids.vercel.app/api/melhor-envio/callback";
+const REDIRECT_URI =
+  process.env["MELHOR_ENVIO_REDIRECT_URI"] || `${SITE_URL}/api/melhor-envio/callback`;
 
 function clearStateCookie() {
   return "kyn_me_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/api/melhor-envio/callback; Max-Age=0";
@@ -35,7 +36,13 @@ export const Route = createFileRoute("/api/melhor-envio/callback")({
         const code = url.searchParams.get("code");
         const providerError = url.searchParams.get("error");
 
-        if (providerError || !stateCookie || !returnedState || stateCookie !== returnedState || !code) {
+        if (
+          providerError ||
+          !stateCookie ||
+          !returnedState ||
+          stateCookie !== returnedState ||
+          !code
+        ) {
           return redirectToAdmin(request, "error");
         }
 
