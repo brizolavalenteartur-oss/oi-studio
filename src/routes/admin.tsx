@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPrice } from "@/data/products";
 import { AdminStock } from "@/components/store/AdminStock";
+import { KynKidsLogo } from "@/data/brand";
 import { LogOut, RefreshCw, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({ component: AdminPage });
@@ -189,6 +190,7 @@ function AdminPage() {
     <main className="admin-page">
       <header className="admin-header">
         <Link to="/" className="admin-brand">
+          <KynKidsLogo className="admin-logo" alt="" />
           KYN KIDS <span>· ADMINISTRAÇÃO</span>
         </Link>
         {sessionEmail && (

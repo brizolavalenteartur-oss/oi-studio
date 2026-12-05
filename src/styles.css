@@ -758,3 +758,10 @@ a.product-image-wrap { display:block; }
   .kyn-store .filter-bar select { width:100%; }
   .kyn-store .top-strip { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:9px; letter-spacing:1px; }
 }
+
+/* Logo oficial (imagem quadrada com fundo amarelo) */
+.kyn-store .kyn-logo-header { width:58px; height:58px; border-radius:14px; object-fit:cover; box-shadow:0 0 0 3px rgba(255,255,255,.35); }
+.kyn-store .kyn-logo-footer { width:104px; height:104px; border-radius:22px; object-fit:cover; }
+.admin-brand { display:inline-flex; align-items:center; gap:12px; }
+.admin-logo { width:40px; height:40px; border-radius:10px; object-fit:cover; }
+@media (max-width:800px) { .kyn-store .kyn-logo-header { width:48px; height:48px; border-radius:12px; } }
