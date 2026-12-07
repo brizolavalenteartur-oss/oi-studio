@@ -69,7 +69,7 @@ export function SiteFooter() {
       </div>
       <div className="footer-bottom">
         <span>
-          © {new Date().getFullYear()} {STORE.name} · CNPJ {STORE.cnpj}
+          © {new Date().getFullYear()} {STORE.name} · {STORE.legalName} · CNPJ {STORE.cnpj}
         </span>
         <span>Feito para vestir boas memórias.</span>
       </div>

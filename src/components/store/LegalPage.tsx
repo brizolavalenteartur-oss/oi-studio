@@ -23,7 +23,7 @@ export function LegalPage({ products, title, children }: Props) {
             · E-mail <a href={`mailto:${STORE.email}`}>{STORE.email}</a>
           </p>
           <p>
-            {STORE.name} · CNPJ {STORE.cnpj}
+            {STORE.name} · {STORE.legalName} · CNPJ {STORE.cnpj}
             <br />
             {STORE.address}, {STORE.city}, CEP {STORE.zip}
           </p>
