@@ -9,7 +9,7 @@ export function SiteHeader({ cartCount, onCart }: Props) {
   return (
     <header className="site-header">
       <div className="top-strip">
-        MODA INFANTO-JUVENIL · TAMANHOS 1 AO 18 · ENVIO PARA TODO O BRASIL
+        MODA INFANTO-JUVENIL · TAMANHOS 1 AO 18 · FRETE GRÁTIS PARA TODO O BRASIL
       </div>
       <div className="header-main">
         <button

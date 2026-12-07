@@ -37,7 +37,7 @@ export const Route = createFileRoute("/")({
       { title: "KYN KIDS | Moda Infantil e Juvenil" },
       {
         name: "description",
-        content: "Moda infanto-juvenil do tamanho 1 ao 18. Enviamos para todo o Brasil.",
+        content: "Moda infanto-juvenil do tamanho 1 ao 18, com frete grátis para todo o Brasil.",
       },
       { property: "og:title", content: "KYN KIDS | Moda Infantil e Juvenil" },
       { property: "og:description", content: "Estilo, conforto e personalidade para cada fase." },
@@ -182,8 +182,8 @@ function StoreContent({ products }: { products: StoreProduct[] }) {
               <li>
                 <Truck size={18} />
                 <span>
-                  <b>Envio para todo o Brasil</b>
-                  <small>Receba onde estiver</small>
+                  <b>Frete grátis</b>
+                  <small>Para todo o Brasil</small>
                 </span>
               </li>
               <li>
@@ -450,8 +450,8 @@ function StoreContent({ products }: { products: StoreProduct[] }) {
           <div>
             <Truck size={22} />
             <span>
-              <b>Envio para todo o Brasil</b>
-              <small>Frete informado antes do envio</small>
+              <b>Frete grátis</b>
+              <small>Para todo o Brasil</small>
             </span>
           </div>
           <div>

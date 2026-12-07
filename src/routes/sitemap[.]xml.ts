@@ -15,6 +15,10 @@ export const Route = createFileRoute("/sitemap.xml")({
         const catalog = await fetchCatalog();
         const urls = [
           `<url><loc>${escapeXml(absoluteUrl("/"))}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`,
+          ...["/trocas", "/privacidade", "/termos"].map(
+            (path) =>
+              `<url><loc>${escapeXml(absoluteUrl(path))}</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>`,
+          ),
           ...catalog.map(
             (product) =>
               `<url><loc>${escapeXml(absoluteUrl(`/produto/${product.id}`))}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`,

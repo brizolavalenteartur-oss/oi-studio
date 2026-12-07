@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Moda infanto-juvenil do tamanho 1 ao 18. Solicite sua malinha sem custo em Caxias do Sul. Enviamos para todo o Brasil.",
+          "Moda infanto-juvenil do tamanho 1 ao 18. Frete grátis para todo o Brasil.",
       },
       { name: "author", content: "KYN KIDS" },
       { property: "og:title", content: "KYN KIDS | Moda Infantil e Juvenil" },

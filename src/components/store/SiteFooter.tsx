@@ -1,6 +1,8 @@
-import { Instagram, MapPin, Truck } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Instagram, Mail, MapPin, MessageCircle, Truck } from "lucide-react";
 import { KynKidsLogo } from "@/data/brand";
 import { INSTAGRAM_URL } from "@/lib/site";
+import { STORE, whatsappUrl } from "@/lib/store-info";
 
 export function SiteFooter() {
   return (
@@ -33,6 +35,9 @@ export function SiteFooter() {
             <br />
             cada fase com conforto e personalidade.
           </p>
+          <p>
+            <Truck size={15} /> Frete grátis para todo o Brasil
+          </p>
         </div>
         <div>
           <h4>Loja</h4>
@@ -41,25 +46,31 @@ export function SiteFooter() {
           <a href="/#sobre">A KYN KIDS</a>
         </div>
         <div>
-          <h4>Compras</h4>
-          <p>
-            <Truck size={15} /> Enviamos para todo o Brasil
-          </p>
-          <p>Tamanhos do 1 ao 18</p>
-          <p>Estoque atualizado a cada pedido</p>
+          <h4>Ajuda</h4>
+          <Link to="/trocas">Trocas e devoluções</Link>
+          <Link to="/privacidade">Privacidade</Link>
+          <Link to="/termos">Termos de compra</Link>
         </div>
         <div>
           <h4>Contato</h4>
+          <a href={whatsappUrl()} target="_blank" rel="noreferrer">
+            <MessageCircle size={15} /> {STORE.phone}
+          </a>
+          <a href={`mailto:${STORE.email}`}>
+            <Mail size={15} /> {STORE.email}
+          </a>
           <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
             <Instagram size={15} /> @kynkidsmoda
           </a>
           <p>
-            <MapPin size={15} /> Caxias do Sul · RS
+            <MapPin size={15} /> {STORE.address}, {STORE.city}, CEP {STORE.zip}
           </p>
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} KYN KIDS. Todos os direitos reservados.</span>
+        <span>
+          © {new Date().getFullYear()} {STORE.name} · CNPJ {STORE.cnpj}
+        </span>
         <span>Feito para vestir boas memórias.</span>
       </div>
     </footer>
