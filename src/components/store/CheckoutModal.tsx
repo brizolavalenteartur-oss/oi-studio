@@ -81,6 +81,8 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
 
   const [cepStatus, setCepStatus] = useState<CepStatus>("idle");
   const numberRef = useRef<HTMLInputElement>(null);
+  // Botão clicado. Enter no formulário "clica" o primeiro botão: Pix.
+  const methodRef = useRef<"pix" | "card">("pix");
   const cpfInvalid =
     customer.cpf.length > 0 && onlyDigits(customer.cpf).length === 11 && !isValidCpf(customer.cpf);
 
@@ -118,9 +120,7 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // Enter no formulário usa o primeiro botão: Pix.
-    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const method = submitter?.value === "card" ? "card" : "pix";
+    const method = methodRef.current;
     setError("");
     if (!isValidCpf(customer.cpf)) {
       setError("Confira o CPF: os números não conferem.");
@@ -433,7 +433,12 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
                 <ArrowLeft size={16} /> Voltar à sacola
               </button>
               <div className="checkout-pay-buttons">
-                <button type="submit" value="pix" className="button-primary" disabled={loading}>
+                <button
+                  type="submit"
+                  className="button-primary"
+                  disabled={loading}
+                  onClick={() => (methodRef.current = "pix")}
+                >
                   {loading ? (
                     <>
                       <LoaderCircle className="spin" size={17} /> Registrando...
@@ -442,7 +447,12 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
                     <>Pagar com Pix</>
                   )}
                 </button>
-                <button type="submit" value="card" className="button-primary" disabled={loading}>
+                <button
+                  type="submit"
+                  className="button-primary"
+                  disabled={loading}
+                  onClick={() => (methodRef.current = "card")}
+                >
                   Pagar com cartão
                 </button>
               </div>

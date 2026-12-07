@@ -82,14 +82,14 @@ export function OrderStatusCard({ numero }: { numero: string }) {
   const payByCard = async () => {
     setBusy("card");
     setError("");
+    setPix(null); // o servidor cancela o Pix em aberto; o QR antigo não pode mais ser usado
     try {
-      const url = await fetchPaymentUrl(numero);
-      setPix(null); // o Pix anterior foi cancelado pelo servidor
-      window.location.assign(url);
+      window.location.assign(await fetchPaymentUrl(numero));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível abrir o pagamento.");
-      setBusy(null);
     }
+    // Libera os botões caso a cliente volte do Mercado Pago pelo botão "voltar".
+    setBusy(null);
   };
 
   const copy = async () => {
