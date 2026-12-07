@@ -22,6 +22,7 @@ import { Route as ApiMelhorEnvioAuthorizeRouteImport } from './routes/api/melhor
 import { Route as ApiMelhorEnvioCallbackRouteImport } from './routes/api/melhor-envio/callback'
 import { Route as ApiMercadopagoWebhookRouteImport } from './routes/api/mercadopago/webhook'
 import { Route as ApiPagamentoCriarRouteImport } from './routes/api/pagamento/criar'
+import { Route as ApiPagamentoPixRouteImport } from './routes/api/pagamento/pix'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +89,11 @@ const ApiPagamentoCriarRoute = ApiPagamentoCriarRouteImport.update({
   path: '/api/pagamento/criar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPagamentoPixRoute = ApiPagamentoPixRouteImport.update({
+  id: '/api/pagamento/pix',
+  path: '/api/pagamento/pix',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/api/melhor-envio/callback': typeof ApiMelhorEnvioCallbackRoute
   '/api/mercadopago/webhook': typeof ApiMercadopagoWebhookRoute
   '/api/pagamento/criar': typeof ApiPagamentoCriarRoute
+  '/api/pagamento/pix': typeof ApiPagamentoPixRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/api/melhor-envio/callback': typeof ApiMelhorEnvioCallbackRoute
   '/api/mercadopago/webhook': typeof ApiMercadopagoWebhookRoute
   '/api/pagamento/criar': typeof ApiPagamentoCriarRoute
+  '/api/pagamento/pix': typeof ApiPagamentoPixRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/api/melhor-envio/callback': typeof ApiMelhorEnvioCallbackRoute
   '/api/mercadopago/webhook': typeof ApiMercadopagoWebhookRoute
   '/api/pagamento/criar': typeof ApiPagamentoCriarRoute
+  '/api/pagamento/pix': typeof ApiPagamentoPixRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/api/melhor-envio/callback'
     | '/api/mercadopago/webhook'
     | '/api/pagamento/criar'
+    | '/api/pagamento/pix'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/api/melhor-envio/callback'
     | '/api/mercadopago/webhook'
     | '/api/pagamento/criar'
+    | '/api/pagamento/pix'
   id:
     | '__root__'
     | '/'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/api/melhor-envio/callback'
     | '/api/mercadopago/webhook'
     | '/api/pagamento/criar'
+    | '/api/pagamento/pix'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -197,6 +209,7 @@ export interface RootRouteChildren {
   ApiMelhorEnvioCallbackRoute: typeof ApiMelhorEnvioCallbackRoute
   ApiMercadopagoWebhookRoute: typeof ApiMercadopagoWebhookRoute
   ApiPagamentoCriarRoute: typeof ApiPagamentoCriarRoute
+  ApiPagamentoPixRoute: typeof ApiPagamentoPixRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPagamentoCriarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/pagamento/pix': {
+      id: '/api/pagamento/pix'
+      path: '/api/pagamento/pix'
+      fullPath: '/api/pagamento/pix'
+      preLoaderRoute: typeof ApiPagamentoPixRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -309,6 +329,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMelhorEnvioCallbackRoute: ApiMelhorEnvioCallbackRoute,
   ApiMercadopagoWebhookRoute: ApiMercadopagoWebhookRoute,
   ApiPagamentoCriarRoute: ApiPagamentoCriarRoute,
+  ApiPagamentoPixRoute: ApiPagamentoPixRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

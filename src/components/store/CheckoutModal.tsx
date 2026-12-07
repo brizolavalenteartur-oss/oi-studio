@@ -67,7 +67,7 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
     void fetchShippingRules().then(setShippingRules);
   }, []);
 
-  /** Abre o pagamento no Mercado Pago. O pedido já está registrado e as peças reservadas. */
+  /** Abre o pagamento com cartão no Mercado Pago. O pedido já está registrado e as peças reservadas. */
   const openPayment = async (number: string) => {
     setPayState("opening");
     setPayError("");
@@ -118,6 +118,9 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // Enter no formulário usa o primeiro botão: Pix.
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const method = submitter?.value === "card" ? "card" : "pix";
     setError("");
     if (!isValidCpf(customer.cpf)) {
       setError("Confira o CPF: os números não conferem.");
@@ -145,7 +148,11 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
         throw new Error("O pedido foi enviado, mas não recebemos o número de confirmação.");
       setOrderNumber(result.order_number);
       onSuccess();
-      await openPayment(result.order_number);
+      if (method === "pix") {
+        window.location.assign(`/pedido/${result.order_number}?pagamento=pix`);
+      } else {
+        await openPayment(result.order_number);
+      }
     } catch (cause) {
       console.error("KYN KIDS checkout:", cause);
       const message =
@@ -215,8 +222,7 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
                 <LoaderCircle className="spin" size={48} />
                 <h3>Abrindo o pagamento…</h3>
                 <p>
-                  Pedido <strong>{orderNumber}</strong>. Você vai escolher Pix ou cartão no Mercado
-                  Pago e voltar para a loja em seguida.
+                  Pedido <strong>{orderNumber}</strong>. Só um instante.
                 </p>
               </>
             )}
@@ -375,8 +381,8 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
               <h3>Pagamento e entrega</h3>
             </div>
             <p className="checkout-pay-note">
-              Você escolhe <b>Pix ou cartão</b> na próxima tela, no ambiente seguro do Mercado Pago.
-              Os dados do cartão não passam pela loja.
+              No <b>Pix</b>, o QR Code aparece aqui na loja. No <b>cartão</b>, você paga no ambiente
+              seguro do Mercado Pago, e os dados do cartão não passam pela loja.
             </p>
             <ul className="checkout-summary">
               {items.map((item) => (
@@ -426,15 +432,20 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
               <button type="button" className="checkout-back" onClick={onClose}>
                 <ArrowLeft size={16} /> Voltar à sacola
               </button>
-              <button type="submit" className="button-primary" disabled={loading}>
-                {loading ? (
-                  <>
-                    <LoaderCircle className="spin" size={17} /> Registrando...
-                  </>
-                ) : (
-                  <>Ir para o pagamento</>
-                )}
-              </button>
+              <div className="checkout-pay-buttons">
+                <button type="submit" value="pix" className="button-primary" disabled={loading}>
+                  {loading ? (
+                    <>
+                      <LoaderCircle className="spin" size={17} /> Registrando...
+                    </>
+                  ) : (
+                    <>Pagar com Pix</>
+                  )}
+                </button>
+                <button type="submit" value="card" className="button-primary" disabled={loading}>
+                  Pagar com cartão
+                </button>
+              </div>
             </div>
           </form>
         )}

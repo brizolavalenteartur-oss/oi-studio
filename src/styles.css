@@ -781,6 +781,11 @@ a.product-image-wrap { display:block; }
 .order-card p { margin:0; line-height:1.7; color:#36516f; }
 .order-card svg { color:#1674b8; }
 .order-ok svg { color:#1f7a3d; }
+.order-card .button-pill svg { color:inherit; }
+.pix-qr { width:min(240px,100%); aspect-ratio:1; border:1px solid #d5e2ec; border-radius:12px; padding:8px; image-rendering:pixelated; }
+.pix-code { width:100%; resize:none; border:1px solid #d5e2ec; border-radius:10px; padding:10px; font:12px monospace; color:#36516f; word-break:break-all; }
+.pix-switch { border:0; background:none; color:#12345b; font-weight:700; font-size:14px; text-decoration:underline; cursor:pointer; }
+.checkout-pay-buttons { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; }
 .admin-pay-badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; }
 .admin-pay-badge.paid { background:#e1f4e7; color:#1f6a37; }
 .admin-pay-badge.pending { background:#fff4cc; color:#7a5b00; }
