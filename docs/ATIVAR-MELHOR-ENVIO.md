@@ -8,9 +8,10 @@ No projeto Supabase da KYN KIDS, abra **SQL Editor → New query** e execute tod
 
 A tabela criada não possui acesso para `anon` nem `authenticated`; somente o servidor com a chave `service_role` poderá ler ou gravar tokens.
 
-## 2. Configurar variáveis no Vercel
+## 2. Cadastrar os segredos na Cloudflare
 
-Abra o projeto KYN KIDS no Vercel → **Settings → Environment Variables**. Cadastre estas variáveis para **Production**:
+Cada valor entra pelo terminal, um por vez; o `wrangler` pede o valor e não o mostra:
+`npx wrangler secret put NOME --name kynkids`. Segredos a cadastrar:
 
 | Nome | Valor |
 |---|---|
@@ -18,21 +19,21 @@ Abra o projeto KYN KIDS no Vercel → **Settings → Environment Variables**. Ca
 | `MELHOR_ENVIO_CLIENT_ID` | Client ID do aplicativo criado na Área Dev. do Melhor Envio. |
 | `MELHOR_ENVIO_CLIENT_SECRET` | Client Secret do aplicativo. Nunca colocar em variável `VITE_`. |
 | `MELHOR_ENVIO_USER_AGENT` | `KYN KIDS (email de contato técnico da loja)`. Use um e-mail real de contato. |
-| `MELHOR_ENVIO_REDIRECT_URI` | `https://kynkids.vercel.app/api/melhor-envio/callback` |
+| `MELHOR_ENVIO_REDIRECT_URI` | `https://kynkids.reportdrop.workers.dev/api/melhor-envio/callback` (o mesmo endereço cadastrado no app do Melhor Envio) |
 
 As variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` já usadas pela loja serão aproveitadas pelo servidor para identificar o projeto e validar a sessão administrativa. Não é necessário enviar esses valores pelo chat.
 
-**Atenção:** não envie Client Secret, chave Supabase secreta ou tokens nesta conversa, em prints ou no GitHub. Insira-os diretamente no painel do Vercel.
+**Atenção:** não envie Client Secret, chave Supabase secreta ou tokens nesta conversa, em prints ou no GitHub. Insira-os só com `wrangler secret put`.
 
-## 3. Fazer o redeploy
+## 3. Publicar de novo (só se o código mudou)
 
-Depois de salvar as variáveis, abra **Deployments** e faça um novo redeploy da versão mais recente de `main`.
+Segredos novos valem na hora, sem novo deploy. Para publicar uma versão nova do código: `npm run deploy`.
 
 ## 4. Autorizar a conta
 
 Quando a migration e o deploy estiverem concluídos:
 
-1. Entre em `https://kynkids.vercel.app/admin` com o usuário administrador autorizado.
+1. Entre em `https://kynkids.reportdrop.workers.dev/admin` com o usuário administrador autorizado.
 2. Clique em **Conectar Melhor Envio**.
 3. Entre na conta Melhor Envio da loja e autorize o aplicativo.
 4. O Melhor Envio retornará ao painel. O servidor trocará o código OAuth pelos tokens e os salvará na tabela privada.
