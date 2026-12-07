@@ -23,6 +23,7 @@ import {
 import { ProductCard } from "@/components/store/ProductCard";
 import { ShopLayout } from "@/components/store/ShopLayout";
 import { VariantPicker } from "@/components/store/VariantPicker";
+import { HERO_POSTER, HeroVideo } from "@/components/store/HeroVideo";
 import { INSTAGRAM_URL, SITE_URL, absoluteUrl } from "@/lib/site";
 
 const SHARE_IMAGE = absoluteUrl("/images/kyn-campanha.webp");
@@ -46,7 +47,11 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: SHARE_IMAGE },
     ],
-    links: [{ rel: "canonical", href: SITE_URL }],
+    links: [
+      { rel: "canonical", href: SITE_URL },
+      // O poster é a primeira coisa grande que aparece: baixar cedo melhora o carregamento.
+      { rel: "preload", as: "image", href: HERO_POSTER, type: "image/webp", fetchPriority: "high" },
+    ],
   }),
   component: StoreHome,
 });
@@ -198,10 +203,7 @@ function StoreContent({ products }: { products: StoreProduct[] }) {
             </ul>
           </div>
           <div className="hero-visual">
-            <img
-              src="/images/kyn-campanha.webp"
-              alt="Duas crianças usando looks coloridos da campanha KYN KIDS em um parque"
-            />
+            <HeroVideo label="Duas crianças brincando com roupas coloridas da KYN KIDS em uma sala decorada" />
             <div className="hero-sticker">
               <span>FEITO PARA</span>
               <strong>ser criança</strong>

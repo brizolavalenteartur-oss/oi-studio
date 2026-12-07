@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
+import { Route as VideosFileRouteImport } from './routes/videos.$file'
 import { Route as ApiMelhorEnvioAuthorizeRouteImport } from './routes/api/melhor-envio/authorize'
 import { Route as ApiMelhorEnvioCallbackRouteImport } from './routes/api/melhor-envio/callback'
 
@@ -36,6 +37,11 @@ const ProdutoIdRoute = ProdutoIdRouteImport.update({
   path: '/produto/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VideosFileRoute = VideosFileRouteImport.update({
+  id: '/videos/$file',
+  path: '/videos/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMelhorEnvioAuthorizeRoute = ApiMelhorEnvioAuthorizeRouteImport.update({
   id: '/api/melhor-envio/authorize',
   path: '/api/melhor-envio/authorize',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/videos/$file': typeof VideosFileRoute
   '/api/melhor-envio/authorize': typeof ApiMelhorEnvioAuthorizeRoute
   '/api/melhor-envio/callback': typeof ApiMelhorEnvioCallbackRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/videos/$file': typeof VideosFileRoute
   '/api/melhor-envio/authorize': typeof ApiMelhorEnvioAuthorizeRoute
   '/api/melhor-envio/callback': typeof ApiMelhorEnvioCallbackRoute
 }
@@ -69,6 +77,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/videos/$file': typeof VideosFileRoute
   '/api/melhor-envio/authorize': typeof ApiMelhorEnvioAuthorizeRoute
   '/api/melhor-envio/callback': typeof ApiMelhorEnvioCallbackRoute
 }
@@ -79,6 +88,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/sitemap.xml'
     | '/produto/$id'
+    | '/videos/$file'
     | '/api/melhor-envio/authorize'
     | '/api/melhor-envio/callback'
   fileRoutesByTo: FileRoutesByTo
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/sitemap.xml'
     | '/produto/$id'
+    | '/videos/$file'
     | '/api/melhor-envio/authorize'
     | '/api/melhor-envio/callback'
   id:
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/sitemap.xml'
     | '/produto/$id'
+    | '/videos/$file'
     | '/api/melhor-envio/authorize'
     | '/api/melhor-envio/callback'
   fileRoutesById: FileRoutesById
@@ -104,6 +116,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
+  VideosFileRoute: typeof VideosFileRoute
   ApiMelhorEnvioAuthorizeRoute: typeof ApiMelhorEnvioAuthorizeRoute
   ApiMelhorEnvioCallbackRoute: typeof ApiMelhorEnvioCallbackRoute
 }
@@ -138,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProdutoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/videos/$file': {
+      id: '/videos/$file'
+      path: '/videos/$file'
+      fullPath: '/videos/$file'
+      preLoaderRoute: typeof VideosFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/melhor-envio/authorize': {
       id: '/api/melhor-envio/authorize'
       path: '/api/melhor-envio/authorize'
@@ -160,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ProdutoIdRoute: ProdutoIdRoute,
+  VideosFileRoute: VideosFileRoute,
   ApiMelhorEnvioAuthorizeRoute: ApiMelhorEnvioAuthorizeRoute,
   ApiMelhorEnvioCallbackRoute: ApiMelhorEnvioCallbackRoute,
 }
