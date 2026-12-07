@@ -406,6 +406,17 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
               Ao continuar, suas peças ficam reservadas por 2 horas. Se o pagamento não for
               concluído nesse prazo, o pedido é cancelado e as peças voltam para a loja.
             </p>
+            <p className="checkout-terms">
+              Ao continuar, você concorda com os{" "}
+              <a href="/termos" target="_blank" rel="noreferrer">
+                Termos de compra
+              </a>{" "}
+              e a{" "}
+              <a href="/privacidade" target="_blank" rel="noreferrer">
+                Política de privacidade
+              </a>
+              .
+            </p>
             {error && (
               <p className="checkout-error" role="alert">
                 {error}

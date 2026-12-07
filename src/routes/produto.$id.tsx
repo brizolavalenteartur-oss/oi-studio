@@ -54,7 +54,7 @@ function productDescription(product: StoreProduct) {
   const sizeText = sizes.length
     ? `Tamanhos disponíveis: ${sizes.join(", ")}.`
     : "Peça esgotada no momento.";
-  return `${product.name} — ${product.category}, a partir de ${formatPrice(startingPrice(product))}. ${sizeText} Enviamos para todo o Brasil.`;
+  return `${product.name} — ${product.category}, a partir de ${formatPrice(startingPrice(product))}. ${sizeText} Frete grátis para todo o Brasil.`;
 }
 
 /** Dados estruturados (schema.org/Product) para o Google mostrar preço e disponibilidade. */
@@ -158,7 +158,7 @@ function ProductContent({ catalog, product }: { catalog: StoreProduct[]; product
             </a>
           </div>
           <ul className="product-page-notes">
-            <li>Enviamos para todo o Brasil.</li>
+            <li>Frete grátis para todo o Brasil.</li>
             <li>O estoque é atualizado a cada pedido.</li>
           </ul>
         </div>

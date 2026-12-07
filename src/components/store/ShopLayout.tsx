@@ -4,6 +4,8 @@ import type { StoreProduct } from "@/data/products";
 import { useCart } from "@/lib/cart";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
+import { MessageCircle } from "lucide-react";
+import { whatsappUrl } from "@/lib/store-info";
 import { BagDrawer } from "./BagDrawer";
 import { CheckoutModal } from "./CheckoutModal";
 
@@ -39,6 +41,15 @@ export function ShopLayout({
         <SiteHeader cartCount={cart.count} onCart={() => setBagOpen(true)} />
         {children}
         <SiteFooter />
+        <a
+          className="whatsapp-float"
+          href={whatsappUrl()}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Falar com a loja no WhatsApp"
+        >
+          <MessageCircle size={26} />
+        </a>
         {bagOpen && (
           <BagDrawer
             cart={cart}
