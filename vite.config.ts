@@ -5,8 +5,12 @@ import viteReact from "@vitejs/plugin-react";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
 
-// Nitro detecta o provedor de hospedagem (Vercel, Netlify…) e gera a saída certa.
-// Localmente, `vite build` gera um servidor Node em .output/.
+// Hospedagem: Cloudflare Workers. O Nitro gera .output/ com o Worker (server/) e os arquivos
+// estáticos (public/), mais um wrangler.json pronto para `wrangler deploy`.
+// Enquanto a Vercel ainda estiver ligada ao repositório, o build dela (variável VERCEL) continua
+// com a detecção automática do Nitro; fora da Vercel o alvo é sempre a Cloudflare.
+const onVercel = Boolean(process.env["VERCEL"]);
+
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const define = Object.fromEntries(
@@ -39,7 +43,31 @@ export default defineConfig(({ command, mode }) => {
           client: { files: ["**/server/**"], specifiers: ["server-only"] },
         },
       }),
-      ...(command === "build" ? [nitro()] : []),
+      ...(command === "build"
+        ? [
+            nitro(
+              onVercel
+                ? {}
+                : {
+                    preset: "cloudflare-module",
+                    cloudflare: {
+                      deployConfig: true,
+                      nodeCompat: true,
+                      wrangler: {
+                        name: "kynkids",
+                        observability: { enabled: true },
+                        // Valores públicos (os mesmos que vão no navegador). Chaves secretas
+                        // (service role, Melhor Envio) entram só por `wrangler secret put`.
+                        vars: {
+                          SUPABASE_URL: env["VITE_SUPABASE_URL"] ?? "",
+                          SUPABASE_PUBLISHABLE_KEY: env["VITE_SUPABASE_PUBLISHABLE_KEY"] ?? "",
+                        },
+                      },
+                    },
+                  },
+            ),
+          ]
+        : []),
       viteReact(),
     ],
   };

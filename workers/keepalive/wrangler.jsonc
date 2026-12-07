@@ -1,0 +1,13 @@
+{
+  // Worker separado só para manter o banco da loja ativo (veja index.js).
+  "name": "kynkids-keepalive",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "triggers": { "crons": ["0 12 * * *"] },
+  "observability": { "enabled": true },
+  // Valores públicos (mesma URL e chave publishable que vão para o navegador).
+  "vars": {
+    "SUPABASE_URL": "https://vxuddfejktypncicnkby.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_1O9RGmbZca7UmkQu5UfSmA_mWWjBfk5"
+  }
+}

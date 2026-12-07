@@ -1,6 +1,6 @@
 # KYN KIDS — loja online
 
-Loja de moda infanto-juvenil: TanStack Start (React 19) + Vite + Supabase, hospedada na Vercel.
+Loja de moda infanto-juvenil: TanStack Start (React 19) + Vite + Supabase, hospedada na Cloudflare (Workers).
 
 ## Rodar localmente
 
@@ -18,4 +18,5 @@ Consulte [docs/ATIVAR-CHECKOUT-KYN-KIDS.md](docs/ATIVAR-CHECKOUT-KYN-KIDS.md) pa
 
 ## Deploy
 
-A Vercel faz o build com `npm run build`. Cadastre as variáveis de `.env.example` em Settings → Environment Variables.
+Veja [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md): `npm run deploy` publica o Worker `kynkids`, e o Worker
+`kynkids-keepalive` impede o banco gratuito do Supabase de pausar por inatividade.
