@@ -23,8 +23,8 @@ function Page() {
   return (
     <LegalPage products={Route.useLoaderData()} title="Política de privacidade">
       <p>
-        A {STORE.name} (CNPJ {STORE.cnpj}) é a responsável pelos dados pessoais coletados neste
-        site, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018).
+        A {STORE.name} ({STORE.legalName}, CNPJ {STORE.cnpj}) é a responsável pelos dados pessoais
+        coletados neste site, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018).
       </p>
       <h2>Dados que coletamos</h2>
       <p>

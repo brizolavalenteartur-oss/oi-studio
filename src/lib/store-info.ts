@@ -1,6 +1,8 @@
 /** Dados oficiais da loja. Usados no rodapé, nas páginas legais e no botão de WhatsApp. */
 export const STORE = {
   name: "KYN KIDS",
+  /** Nome empresarial, como está no Cartão CNPJ. */
+  legalName: "54.118.556 TATIANA ZANOTTO BRIZOLA",
   cnpj: "54.118.556/0001-06",
   address: "Rua Hermes João Webber, 65 — Sanvitto",
   city: "Caxias do Sul/RS",

@@ -23,8 +23,9 @@ function Page() {
   return (
     <LegalPage products={Route.useLoaderData()} title="Termos de compra">
       <p>
-        Esta loja é operada pela {STORE.name}, CNPJ {STORE.cnpj}. Ao comprar, você concorda com as
-        condições abaixo. Menores de 18 anos precisam do acompanhamento de um responsável.
+        Esta loja, {STORE.name}, é operada por {STORE.legalName}, CNPJ {STORE.cnpj}. Ao comprar,
+        você concorda com as condições abaixo. Menores de 18 anos precisam do acompanhamento de um
+        responsável.
       </p>
       <h2>Produtos e preços</h2>
       <p>
