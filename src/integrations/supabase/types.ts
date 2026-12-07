@@ -182,6 +182,7 @@ export type Database = {
           mp_payment_type: string | null
           mp_preference_id: string | null
           mp_status: string | null
+          notified_at: string | null
           paid_at: string | null
         }
         Insert: {
@@ -211,6 +212,7 @@ export type Database = {
           mp_payment_type?: string | null
           mp_preference_id?: string | null
           mp_status?: string | null
+          notified_at?: string | null
           paid_at?: string | null
         }
         Update: {
@@ -240,6 +242,7 @@ export type Database = {
           mp_payment_type?: string | null
           mp_preference_id?: string | null
           mp_status?: string | null
+          notified_at?: string | null
           paid_at?: string | null
         }
         Relationships: []
