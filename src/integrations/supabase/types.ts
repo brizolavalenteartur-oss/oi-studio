@@ -178,6 +178,11 @@ export type Database = {
           subtotal: number
           total: number
           zip_code: string
+          mp_payment_id: string | null
+          mp_payment_type: string | null
+          mp_preference_id: string | null
+          mp_status: string | null
+          paid_at: string | null
         }
         Insert: {
           address_line: string
@@ -202,6 +207,11 @@ export type Database = {
           subtotal: number
           total: number
           zip_code: string
+          mp_payment_id?: string | null
+          mp_payment_type?: string | null
+          mp_preference_id?: string | null
+          mp_status?: string | null
+          paid_at?: string | null
         }
         Update: {
           address_line?: string
@@ -226,6 +236,29 @@ export type Database = {
           subtotal?: number
           total?: number
           zip_code?: string
+          mp_payment_id?: string | null
+          mp_payment_type?: string | null
+          mp_preference_id?: string | null
+          mp_status?: string | null
+          paid_at?: string | null
+        }
+        Relationships: []
+      }
+      store_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: number
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: number
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: number
         }
         Relationships: []
       }
@@ -268,6 +301,18 @@ export type Database = {
     }
     Functions: {
       is_store_admin: { Args: never; Returns: boolean }
+      apply_payment_update: {
+        Args: {
+          p_amount: number
+          p_order_number: string
+          p_payment_id: string
+          p_payment_type: string
+          p_status: string
+        }
+        Returns: Json
+      }
+      cancel_unpaid_orders: { Args: { p_hours?: number }; Returns: number }
+      get_order_status: { Args: { p_order_number: string }; Returns: Json }
       is_valid_cpf: { Args: { p_cpf: string }; Returns: boolean }
       submit_store_order: {
         Args: {

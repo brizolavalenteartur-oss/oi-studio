@@ -27,6 +27,11 @@ type Order = {
   subtotal: number;
   total: number;
   payment_status: string;
+  shipping_fee: number;
+  mp_payment_id: string | null;
+  mp_payment_type: string | null;
+  mp_status: string | null;
+  paid_at: string | null;
   fulfillment_status: string;
   shipping_status: string;
   created_at: string;
@@ -39,6 +44,21 @@ type Order = {
     line_total: number;
   }[];
 };
+
+const PAYMENT_STATUS: Record<string, string> = {
+  pending: "Aguardando pagamento",
+  paid: "Pago",
+  failed: "Não pago (cancelado)",
+  refunded: "Reembolsado",
+};
+
+function paymentMethodLabel(order: Pick<Order, "payment_method" | "mp_payment_type">) {
+  if (order.payment_method === "pix") return "Pix";
+  if (order.payment_method === "credit") return "Cartão de crédito";
+  if (order.payment_method === "debit") return "Cartão de débito";
+  if (order.mp_payment_type === "account_money") return "Saldo Mercado Pago";
+  return "Mercado Pago (forma a definir)";
+}
 
 function AdminPage() {
   const [email, setEmail] = useState("");
@@ -359,24 +379,38 @@ function AdminPage() {
                           <p>
                             {order.delivery_method === "malinha"
                               ? "Malinha grátis"
-                              : "Envio · frete pendente"}
+                              : Number(order.shipping_fee) > 0
+                                ? `Envio · frete ${formatPrice(Number(order.shipping_fee))}`
+                                : "Envio · frete grátis"}
                           </p>
                         </div>
                         <div>
                           <h3>Pagamento</h3>
                           <p>
-                            {order.payment_method === "pix"
-                              ? "Pix"
-                              : order.payment_method === "credit"
-                                ? "Cartão de crédito"
-                                : "Cartão de débito"}
+                            <span className={`admin-pay-badge ${order.payment_status}`}>
+                              {PAYMENT_STATUS[order.payment_status] ?? order.payment_status}
+                            </span>
                           </p>
-                          <p>
-                            Status:{" "}
-                            {order.payment_status === "pending"
-                              ? "Aguardando pagamento"
-                              : order.payment_status}
-                          </p>
+                          <p>{paymentMethodLabel(order)}</p>
+                          {order.paid_at && (
+                            <p>Pago em {new Date(order.paid_at).toLocaleString("pt-BR")}</p>
+                          )}
+                          {order.mp_status === "amount_mismatch" && (
+                            <p className="admin-error">
+                              O valor pago no Mercado Pago não confere com o pedido. Confira o
+                              pagamento {order.mp_payment_id} antes de enviar.
+                            </p>
+                          )}
+                          {order.payment_status === "paid" &&
+                            order.fulfillment_status === "cancelled" && (
+                              <p className="admin-error">
+                                Pago, mas o pedido está cancelado (sem estoque para reabrir).
+                                Reembolse no Mercado Pago ou reabra o pedido.
+                              </p>
+                            )}
+                          {order.mp_payment_id && (
+                            <small>Mercado Pago #{order.mp_payment_id}</small>
+                          )}
                           <p>Subtotal: {formatPrice(Number(order.subtotal))}</p>
                         </div>
                       </div>
@@ -405,9 +439,9 @@ function AdminPage() {
                           </select>
                         </label>
                         <span>
-                          Frete:{" "}
+                          Etiqueta de envio:{" "}
                           {order.shipping_status === "quote_pending"
-                            ? "A calcular"
+                            ? "a gerar"
                             : order.shipping_status}
                         </span>
                       </footer>

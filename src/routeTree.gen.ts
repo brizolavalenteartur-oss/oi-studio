@@ -12,10 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as PedidoNumeroRouteImport } from './routes/pedido.$numero'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as VideosFileRouteImport } from './routes/videos.$file'
 import { Route as ApiMelhorEnvioAuthorizeRouteImport } from './routes/api/melhor-envio/authorize'
 import { Route as ApiMelhorEnvioCallbackRouteImport } from './routes/api/melhor-envio/callback'
+import { Route as ApiMercadopagoWebhookRouteImport } from './routes/api/mercadopago/webhook'
+import { Route as ApiPagamentoCriarRouteImport } from './routes/api/pagamento/criar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,6 +33,11 @@ const AdminRoute = AdminRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PedidoNumeroRoute = PedidoNumeroRouteImport.update({
+  id: '/pedido/$numero',
+  path: '/pedido/$numero',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProdutoIdRoute = ProdutoIdRouteImport.update({
@@ -52,34 +60,53 @@ const ApiMelhorEnvioCallbackRoute = ApiMelhorEnvioCallbackRouteImport.update({
   path: '/api/melhor-envio/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMercadopagoWebhookRoute = ApiMercadopagoWebhookRouteImport.update({
+  id: '/api/mercadopago/webhook',
+  path: '/api/mercadopago/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPagamentoCriarRoute = ApiPagamentoCriarRouteImport.update({
+  id: '/api/pagamento/criar',
+  path: '/api/pagamento/criar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/pedido/$numero': typeof PedidoNumeroRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/videos/$file': typeof VideosFileRoute
   '/api/melhor-envio/authorize': typeof ApiMelhorEnvioAuthorizeRoute
   '/api/melhor-envio/callback': typeof ApiMelhorEnvioCallbackRoute
+  '/api/mercadopago/webhook': typeof ApiMercadopagoWebhookRoute
+  '/api/pagamento/criar': typeof ApiPagamentoCriarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/pedido/$numero': typeof PedidoNumeroRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/videos/$file': typeof VideosFileRoute
   '/api/melhor-envio/authorize': typeof ApiMelhorEnvioAuthorizeRoute
   '/api/melhor-envio/callback': typeof ApiMelhorEnvioCallbackRoute
+  '/api/mercadopago/webhook': typeof ApiMercadopagoWebhookRoute
+  '/api/pagamento/criar': typeof ApiPagamentoCriarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/pedido/$numero': typeof PedidoNumeroRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/videos/$file': typeof VideosFileRoute
   '/api/melhor-envio/authorize': typeof ApiMelhorEnvioAuthorizeRoute
   '/api/melhor-envio/callback': typeof ApiMelhorEnvioCallbackRoute
+  '/api/mercadopago/webhook': typeof ApiMercadopagoWebhookRoute
+  '/api/pagamento/criar': typeof ApiPagamentoCriarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -87,38 +114,50 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/sitemap.xml'
+    | '/pedido/$numero'
     | '/produto/$id'
     | '/videos/$file'
     | '/api/melhor-envio/authorize'
     | '/api/melhor-envio/callback'
+    | '/api/mercadopago/webhook'
+    | '/api/pagamento/criar'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/sitemap.xml'
+    | '/pedido/$numero'
     | '/produto/$id'
     | '/videos/$file'
     | '/api/melhor-envio/authorize'
     | '/api/melhor-envio/callback'
+    | '/api/mercadopago/webhook'
+    | '/api/pagamento/criar'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/sitemap.xml'
+    | '/pedido/$numero'
     | '/produto/$id'
     | '/videos/$file'
     | '/api/melhor-envio/authorize'
     | '/api/melhor-envio/callback'
+    | '/api/mercadopago/webhook'
+    | '/api/pagamento/criar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  PedidoNumeroRoute: typeof PedidoNumeroRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
   VideosFileRoute: typeof VideosFileRoute
   ApiMelhorEnvioAuthorizeRoute: typeof ApiMelhorEnvioAuthorizeRoute
   ApiMelhorEnvioCallbackRoute: typeof ApiMelhorEnvioCallbackRoute
+  ApiMercadopagoWebhookRoute: typeof ApiMercadopagoWebhookRoute
+  ApiPagamentoCriarRoute: typeof ApiPagamentoCriarRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -142,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pedido/$numero': {
+      id: '/pedido/$numero'
+      path: '/pedido/$numero'
+      fullPath: '/pedido/$numero'
+      preLoaderRoute: typeof PedidoNumeroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/produto/$id': {
@@ -172,6 +218,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMelhorEnvioCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mercadopago/webhook': {
+      id: '/api/mercadopago/webhook'
+      path: '/api/mercadopago/webhook'
+      fullPath: '/api/mercadopago/webhook'
+      preLoaderRoute: typeof ApiMercadopagoWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pagamento/criar': {
+      id: '/api/pagamento/criar'
+      path: '/api/pagamento/criar'
+      fullPath: '/api/pagamento/criar'
+      preLoaderRoute: typeof ApiPagamentoCriarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -179,10 +239,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  PedidoNumeroRoute: PedidoNumeroRoute,
   ProdutoIdRoute: ProdutoIdRoute,
   VideosFileRoute: VideosFileRoute,
   ApiMelhorEnvioAuthorizeRoute: ApiMelhorEnvioAuthorizeRoute,
   ApiMelhorEnvioCallbackRoute: ApiMelhorEnvioCallbackRoute,
+  ApiMercadopagoWebhookRoute: ApiMercadopagoWebhookRoute,
+  ApiPagamentoCriarRoute: ApiPagamentoCriarRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
