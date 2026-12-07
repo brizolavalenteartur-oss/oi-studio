@@ -11,9 +11,6 @@ function accessToken(): string {
   return token;
 }
 
-/** Credenciais de teste do Mercado Pago começam com "TEST-". */
-export const isSandbox = () => accessToken().startsWith("TEST-");
-
 async function mpFetch<T>(path: string, init?: RequestInit): Promise<{ status: number; data: T }> {
   const response = await fetch(`${API}${path}`, {
     ...init,
@@ -60,9 +57,7 @@ export class PaymentError extends Error {
 }
 
 /** Cria o link de pagamento (Checkout Pro) para um pedido que ainda não foi pago. */
-export async function createPaymentLink(
-  orderNumber: string,
-): Promise<{ url: string; sandbox: boolean }> {
+export async function createPaymentLink(orderNumber: string): Promise<{ url: string }> {
   const number = orderNumber.trim().toUpperCase();
   const { data: order, error } = await supabaseAdmin
     .from("store_orders")
@@ -130,7 +125,6 @@ export async function createPaymentLink(
   const { status, data } = await mpFetch<{
     id?: string;
     init_point?: string;
-    sandbox_init_point?: string;
     message?: string;
     cause?: unknown;
   }>("/checkout/preferences", { method: "POST", body: JSON.stringify(body) });
@@ -149,10 +143,10 @@ export async function createPaymentLink(
 
   await supabaseAdmin.from("store_orders").update({ mp_preference_id: data.id }).eq("id", o.id);
 
-  const sandbox = isSandbox();
-  const url = (sandbox ? data.sandbox_init_point : data.init_point) ?? data.init_point;
+  // Teste e produção usam o mesmo init_point: no teste o cliente entra com a conta compradora de teste.
+  const url = data.init_point;
   if (!url) throw new PaymentError("O Mercado Pago não devolveu o endereço de pagamento.", 502);
-  return { url, sandbox };
+  return { url };
 }
 
 export type MpPayment = {
