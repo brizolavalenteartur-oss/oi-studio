@@ -1,5 +1,5 @@
 /** Endereço público da loja. Troque aqui quando houver domínio próprio (ex.: https://kynkids.com.br). */
-export const SITE_URL = "https://kynkids.reportdrop.workers.dev";
+export const SITE_URL = "https://kynkids.pages.dev";
 export const SITE_NAME = "KYN KIDS";
 export const INSTAGRAM_URL = "https://www.instagram.com/kynkidsmoda/";
 

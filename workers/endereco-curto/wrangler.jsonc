@@ -1,0 +1,7 @@
+// Projeto Pages que dá o endereço curto da loja. Publicar: npm run deploy:endereco
+{
+  "name": "kynkids",
+  "compatibility_date": "2026-11-01",
+  "pages_build_output_dir": "./public",
+  "services": [{ "binding": "STORE", "service": "kynkids" }]
+}
