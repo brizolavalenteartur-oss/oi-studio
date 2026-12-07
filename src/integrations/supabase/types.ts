@@ -301,6 +301,10 @@ export type Database = {
     }
     Functions: {
       is_store_admin: { Args: never; Returns: boolean }
+      admin_create_product: {
+        Args: { p_product: Json; p_variants: Json }
+        Returns: string
+      }
       apply_payment_update: {
         Args: {
           p_amount: number

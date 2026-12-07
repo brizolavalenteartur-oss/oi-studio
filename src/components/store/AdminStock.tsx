@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPrice } from "@/data/products";
 import { Plus, Save } from "lucide-react";
+import { AdminNewProduct } from "./AdminNewProduct";
 
 type VariantRow = {
   product_id: string;
@@ -38,6 +39,7 @@ export function AdminStock() {
   const [filter, setFilter] = useState("");
   const [onlyLow, setOnlyLow] = useState(false);
   const [savingKey, setSavingKey] = useState("");
+  const [creating, setCreating] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -197,6 +199,20 @@ export function AdminStock() {
           <small>em mercadoria (preço de venda)</small>
         </div>
       </div>
+      {creating ? (
+        <AdminNewProduct
+          onCancel={() => setCreating(false)}
+          onCreated={(name) => {
+            setCreating(false);
+            setNotice(`Produto "${name}" cadastrado. Ele já aparece em primeiro na vitrine.`);
+            void load();
+          }}
+        />
+      ) : (
+        <button type="button" className="admin-new-button" onClick={() => setCreating(true)}>
+          <Plus size={16} /> Cadastrar produto novo
+        </button>
+      )}
       <div className="admin-stock-tools">
         <input
           type="search"

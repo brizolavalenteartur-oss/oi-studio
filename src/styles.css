@@ -802,3 +802,24 @@ a.product-image-wrap { display:block; }
 .checkout-terms a { color:#1674b8; text-decoration:underline; }
 .kyn-store .footer-main p svg, .kyn-store .footer-main a svg { flex:0 0 auto; }
 @media (max-width:800px) { .legal-page article { padding:28px 20px; } .whatsapp-float { width:50px; height:50px; right:14px; bottom:14px; } }
+
+/* Painel: cadastro de produto */
+.admin-new-button { display:inline-flex; align-items:center; gap:8px; margin-bottom:16px; padding:11px 18px; border:0; border-radius:999px; background:#12345b; color:#ffe85a; font-weight:700; cursor:pointer; }
+.admin-new-product { background:#fff; border:1px solid #d5e2ec; border-radius:14px; padding:20px; margin-bottom:20px; color:#12345b; }
+.admin-new-product h2 { margin:0 0 14px; font-size:20px; }
+.admin-new-product h3 { margin:20px 0 10px; font-size:14px; }
+.admin-new-grid { display:grid; grid-template-columns:180px 1fr; gap:18px; }
+.admin-photo { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:200px; border:2px dashed #b9cfe3; border-radius:12px; overflow:hidden; cursor:pointer; font-size:13px; font-weight:600; padding:8px; }
+.admin-photo img { max-width:100%; max-height:170px; object-fit:contain; }
+.admin-photo input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.admin-new-fields { display:grid; gap:10px; }
+.admin-new-product label:not(.admin-photo) { display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:600; color:#36516f; min-width:0; }
+.admin-new-product input:not([type=file]), .admin-new-product select, .admin-new-product textarea { width:100%; min-width:0; padding:9px 11px; border:1px solid #d5e2ec; border-radius:8px; font:inherit; font-size:14px; color:#12345b; background:#fff; }
+.admin-new-row { display:grid; grid-template-columns:1fr 1.2fr 1fr .8fr auto; gap:8px; align-items:end; margin-bottom:8px; }
+.admin-new-row button { height:38px; width:38px; display:grid; place-items:center; border:1px solid #d5e2ec; border-radius:8px; background:#fff; cursor:pointer; }
+.admin-new-row button:disabled { opacity:.35; cursor:default; }
+.admin-new-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+.admin-new-actions button { padding:10px 18px; border-radius:999px; border:1px solid #d5e2ec; background:#fff; color:#12345b; font-weight:700; cursor:pointer; }
+.admin-new-actions .admin-new-save { background:#12345b; border-color:#12345b; color:#ffe85a; }
+.admin-new-actions button:disabled { opacity:.6; cursor:wait; }
+@media (max-width:700px) { .admin-new-grid { grid-template-columns:1fr; } .admin-new-row { grid-template-columns:1fr 1fr; } }
