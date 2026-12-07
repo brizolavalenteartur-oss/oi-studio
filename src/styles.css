@@ -770,3 +770,19 @@ a.product-image-wrap { display:block; }
 .hero-visual>.hero-video { display:block; width:100%; height:100%; object-fit:cover; object-position:55% 50%; background:#fff4a8; }
 .kyn-store .hero-visual>.hero-video { border-radius:28px; box-shadow:0 30px 60px rgba(18,52,91,.22); }
 @media (max-width:480px) { .hero-visual>.hero-video { object-position:50% 50%; } }
+
+/* Pagamento: checkout e página do pedido */
+.checkout-pay-note { margin:0 0 6px; padding:12px 14px; border-radius:10px; background:#eaf5ff; color:#12345b; font-size:13px; line-height:1.5; }
+.checkout-line { display:flex; justify-content:space-between; gap:12px; font-size:14px; padding:6px 0; color:#36516f; }
+.checkout-line .free-shipping { color:#1f7a3d; font-weight:700; }
+.order-page { padding-top:56px; padding-bottom:80px; }
+.order-card { max-width:560px; margin:0 auto; padding:40px 32px; background:#fff; border-radius:24px; box-shadow:0 20px 44px rgba(18,52,91,.12); display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; color:#12345b; }
+.order-card h1 { font-family:'Playfair Display',serif; font-weight:500; font-size:clamp(28px,4vw,38px); margin:0; }
+.order-card p { margin:0; line-height:1.7; color:#36516f; }
+.order-card svg { color:#1674b8; }
+.order-ok svg { color:#1f7a3d; }
+.admin-pay-badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+.admin-pay-badge.paid { background:#e1f4e7; color:#1f6a37; }
+.admin-pay-badge.pending { background:#fff4cc; color:#7a5b00; }
+.admin-pay-badge.failed { background:#fde8e6; color:#9b2c20; }
+.admin-pay-badge.refunded { background:#e8edf5; color:#36516f; }

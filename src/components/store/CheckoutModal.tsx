@@ -1,8 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPrice, variantLabel } from "@/data/products";
 import type { CartLine } from "@/lib/cart";
 import { isValidCpf, lookupCep, maskCep, maskCpf, maskPhone, onlyDigits } from "@/lib/br";
+import {
+  fetchPaymentUrl,
+  fetchShippingRules,
+  shippingFor,
+  type ShippingRules,
+} from "@/lib/payment";
 import { ArrowLeft, CheckCircle2, LoaderCircle, X } from "lucide-react";
 
 type Props = {
@@ -45,12 +52,32 @@ type CepStatus = "idle" | "loading" | "found" | "not-found";
 
 export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props) {
   const [customer, setCustomer] = useState<CustomerForm>(initialCustomer);
-  const [paymentMethod, setPaymentMethod] = useState<"pix" | "credit" | "debit">("pix");
-  const [deliveryMethod, setDeliveryMethod] = useState<"shipping">("shipping");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [orderNumber, setOrderNumber] = useState("");
-  const total = items.reduce((sum, item) => sum + item.variant.price * item.quantity, 0);
+  /** "opening" enquanto vamos ao Mercado Pago; "failed" se o link de pagamento não abriu. */
+  const [payState, setPayState] = useState<"idle" | "opening" | "failed">("idle");
+  const [payError, setPayError] = useState("");
+  const [shippingRules, setShippingRules] = useState<ShippingRules>({ flatFee: 0, freeMin: 0 });
+  const subtotal = items.reduce((sum, item) => sum + item.variant.price * item.quantity, 0);
+  const shipping = shippingFor(subtotal, shippingRules);
+  const total = subtotal + shipping;
+
+  useEffect(() => {
+    void fetchShippingRules().then(setShippingRules);
+  }, []);
+
+  /** Abre o pagamento no Mercado Pago. O pedido já está registrado e as peças reservadas. */
+  const openPayment = async (number: string) => {
+    setPayState("opening");
+    setPayError("");
+    try {
+      window.location.assign(await fetchPaymentUrl(number));
+    } catch (cause) {
+      setPayError(cause instanceof Error ? cause.message : "Não foi possível abrir o pagamento.");
+      setPayState("failed");
+    }
+  };
 
   const [cepStatus, setCepStatus] = useState<CepStatus>("idle");
   const numberRef = useRef<HTMLInputElement>(null);
@@ -109,8 +136,8 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
           variant_index: item.variant.index,
           quantity: item.quantity,
         })),
-        p_payment_method: paymentMethod,
-        p_delivery_method: deliveryMethod,
+        p_payment_method: "mercadopago",
+        p_delivery_method: "shipping",
       });
       if (submitError) throw submitError;
       const result = data as { order_number?: string } | null;
@@ -118,6 +145,7 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
         throw new Error("O pedido foi enviado, mas não recebemos o número de confirmação.");
       setOrderNumber(result.order_number);
       onSuccess();
+      await openPayment(result.order_number);
     } catch (cause) {
       console.error("KYN KIDS checkout:", cause);
       const message =
@@ -147,7 +175,7 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
         <header className="checkout-heading">
           <div>
             <span className="eyebrow">KYN KIDS · FINALIZAÇÃO</span>
-            <h2 id="checkout-title">{orderNumber ? "Pedido recebido" : "Seus dados e entrega"}</h2>
+            <h2 id="checkout-title">{orderNumber ? "Pagamento" : "Seus dados e entrega"}</h2>
           </div>
           <button type="button" onClick={onClose} aria-label="Fechar">
             <X size={21} />
@@ -155,18 +183,43 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
         </header>
         {orderNumber ? (
           <div className="checkout-success">
-            <CheckCircle2 size={48} />
-            <h3>Pedido registrado!</h3>
-            <p>
-              Seu número de pedido é <strong>{orderNumber}</strong>.
-            </p>
-            <p>
-              O pedido foi enviado para a loja. O pagamento ainda está pendente e o frete será
-              calculado antes da confirmação final.
-            </p>
-            <button className="button-primary full-button" type="button" onClick={onClose}>
-              Voltar à loja
-            </button>
+            {payState === "failed" ? (
+              <>
+                <CheckCircle2 size={48} />
+                <h3>Pedido registrado</h3>
+                <p>
+                  Seu número de pedido é <strong>{orderNumber}</strong>. Suas peças estão reservadas
+                  por 2 horas, mas o pagamento ainda não foi aberto.
+                </p>
+                <p className="checkout-error" role="alert">
+                  {payError}
+                </p>
+                <button
+                  className="button-primary full-button"
+                  type="button"
+                  onClick={() => void openPayment(orderNumber)}
+                >
+                  Tentar abrir o pagamento de novo
+                </button>
+                <Link
+                  className="checkout-back"
+                  to="/pedido/$numero"
+                  params={{ numero: orderNumber }}
+                  onClick={onClose}
+                >
+                  Ver meu pedido
+                </Link>
+              </>
+            ) : (
+              <>
+                <LoaderCircle className="spin" size={48} />
+                <h3>Abrindo o pagamento…</h3>
+                <p>
+                  Pedido <strong>{orderNumber}</strong>. Você vai escolher Pix ou cartão no Mercado
+                  Pago e voltar para a loja em seguida.
+                </p>
+              </>
+            )}
           </div>
         ) : (
           <form className="checkout-form" onSubmit={submit}>
@@ -319,50 +372,12 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
             </div>
             <div className="checkout-section-title">
               <span>03</span>
-              <h3>Como deseja receber?</h3>
+              <h3>Pagamento e entrega</h3>
             </div>
-            <div className="checkout-choice-list">
-              <label>
-                <input
-                  type="radio"
-                  name="delivery"
-                  checked={deliveryMethod === "shipping"}
-                  onChange={() => setDeliveryMethod("shipping")}
-                />
-                <span>
-                  <b>Envio para meu endereço</b>
-                  <small>O valor do frete será calculado e informado antes da confirmação.</small>
-                </span>
-              </label>
-            </div>
-            <div className="checkout-section-title">
-              <span>04</span>
-              <h3>Forma de pagamento</h3>
-            </div>
-            <div className="checkout-payment-grid">
-              {(
-                [
-                  ["pix", "Pix"],
-                  ["credit", "Cartão de crédito"],
-                  ["debit", "Cartão de débito"],
-                ] as const
-              ).map(([value, label]) => (
-                <label
-                  key={value}
-                  className={
-                    paymentMethod === value ? "checkout-payment selected" : "checkout-payment"
-                  }
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    checked={paymentMethod === value}
-                    onChange={() => setPaymentMethod(value)}
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
-            </div>
+            <p className="checkout-pay-note">
+              Você escolhe <b>Pix ou cartão</b> na próxima tela, no ambiente seguro do Mercado Pago.
+              Os dados do cartão não passam pela loja.
+            </p>
             <ul className="checkout-summary">
               {items.map((item) => (
                 <li key={`${item.product.id}-${item.variant.index}`}>
@@ -373,14 +388,23 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
                 </li>
               ))}
             </ul>
-            <div className="checkout-total">
+            <div className="checkout-line">
               <span>Subtotal dos produtos</span>
+              <span>{formatPrice(subtotal)}</span>
+            </div>
+            <div className="checkout-line">
+              <span>Frete</span>
+              <span className={shipping === 0 ? "free-shipping" : undefined}>
+                {shipping === 0 ? "Grátis" : formatPrice(shipping)}
+              </span>
+            </div>
+            <div className="checkout-total">
+              <span>Total</span>
               <strong>{formatPrice(total)}</strong>
             </div>
             <p className="checkout-disclaimer">
-              O pedido será registrado sem cobrança neste momento. O frete e o pagamento serão
-              confirmados pela loja antes do envio. Pix e cartões serão habilitados para cobrança
-              online quando o provedor de pagamento for conectado.
+              Ao continuar, suas peças ficam reservadas por 2 horas. Se o pagamento não for
+              concluído nesse prazo, o pedido é cancelado e as peças voltam para a loja.
             </p>
             {error && (
               <p className="checkout-error" role="alert">
@@ -394,10 +418,10 @@ export function CheckoutModal({ items, onClose, onSuccess, onStockError }: Props
               <button type="submit" className="button-primary" disabled={loading}>
                 {loading ? (
                   <>
-                    <LoaderCircle className="spin" size={17} /> Enviando...
+                    <LoaderCircle className="spin" size={17} /> Registrando...
                   </>
                 ) : (
-                  <>Enviar pedido</>
+                  <>Ir para o pagamento</>
                 )}
               </button>
             </div>

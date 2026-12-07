@@ -103,7 +103,7 @@ export function BagDrawer({ cart, onClose, onCheckout }: Props) {
               <p className="payment-notice">
                 {cart.problems.length > 0
                   ? "Ajuste os itens sem estoque para continuar."
-                  : "Informe seus dados e endereço para registrar o pedido diretamente na loja."}
+                  : "Frete grátis. Você informa o endereço e paga com Pix ou cartão no Mercado Pago."}
               </p>
             </div>
           </>
