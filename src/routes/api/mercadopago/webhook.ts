@@ -52,6 +52,11 @@ export const Route = createFileRoute("/api/mercadopago/webhook")({
             payment.status,
             JSON.stringify(data),
           );
+          // Se o e-mail falhar, o 500 faz o Mercado Pago reenviar o aviso e tentamos de novo.
+          if (payment.status === "approved") {
+            const { notifyPaidOrder } = await import("@/lib/order-notify.server");
+            await notifyPaidOrder(orderNumber);
+          }
           return new Response("ok", { status: 200 });
         } catch (error) {
           // 500 faz o Mercado Pago tentar de novo mais tarde (a cada 15 min).
