@@ -19,7 +19,7 @@ Cada valor entra pelo terminal, um por vez; o `wrangler` pede o valor e não o m
 | `MELHOR_ENVIO_CLIENT_ID` | Client ID do aplicativo criado na Área Dev. do Melhor Envio. |
 | `MELHOR_ENVIO_CLIENT_SECRET` | Client Secret do aplicativo. Nunca colocar em variável `VITE_`. |
 | `MELHOR_ENVIO_USER_AGENT` | `KYN KIDS (email de contato técnico da loja)`. Use um e-mail real de contato. |
-| `MELHOR_ENVIO_REDIRECT_URI` | `https://kynkids.reportdrop.workers.dev/api/melhor-envio/callback` (o mesmo endereço cadastrado no app do Melhor Envio) |
+| `MELHOR_ENVIO_REDIRECT_URI` | `https://kynkids.pages.dev/api/melhor-envio/callback` (o mesmo endereço cadastrado no app do Melhor Envio) |
 
 As variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` já usadas pela loja serão aproveitadas pelo servidor para identificar o projeto e validar a sessão administrativa. Não é necessário enviar esses valores pelo chat.
 
@@ -33,7 +33,7 @@ Segredos novos valem na hora, sem novo deploy. Para publicar uma versão nova do
 
 Quando a migration e o deploy estiverem concluídos:
 
-1. Entre em `https://kynkids.reportdrop.workers.dev/admin` com o usuário administrador autorizado.
+1. Entre em `https://kynkids.pages.dev/admin` com o usuário administrador autorizado.
 2. Clique em **Conectar Melhor Envio**.
 3. Entre na conta Melhor Envio da loja e autorize o aplicativo.
 4. O Melhor Envio retornará ao painel. O servidor trocará o código OAuth pelos tokens e os salvará na tabela privada.

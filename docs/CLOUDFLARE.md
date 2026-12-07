@@ -3,7 +3,12 @@
 A loja roda como **Cloudflare Worker** chamado `kynkids` (servidor + arquivos estáticos juntos).
 O `npm run build` já gera a saída no formato certo (`.output/`, com o `wrangler.json`).
 
-Endereço atual: https://kynkids.reportdrop.workers.dev
+Endereço atual: https://kynkids.pages.dev
+
+Esse endereço é um projeto Pages (`workers/endereco-curto/`) que só repassa os pedidos para o Worker.
+Publicar o Worker já atualiza o site; `npm run deploy:endereco` só é preciso se essa pasta mudar
+(se o `wrangler` reclamar do `.wrangler/deploy/config.json`, use a dica abaixo, sobre o keepalive).
+O endereço antigo, `kynkids.reportdrop.workers.dev`, continua funcionando.
 
 ## Publicar
 
