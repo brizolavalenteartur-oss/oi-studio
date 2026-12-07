@@ -37,6 +37,8 @@ type OrderRow = {
   shipping_fee: number;
   payment_status: string;
   fulfillment_status: string;
+  mp_payment_id: string | null;
+  created_at: string;
 };
 
 type ItemRow = {
@@ -57,13 +59,13 @@ export class PaymentError extends Error {
   }
 }
 
-/** Cria o link de pagamento (Checkout Pro) para um pedido que ainda não foi pago. */
-export async function createPaymentLink(orderNumber: string): Promise<{ url: string }> {
+/** Lê o pedido e garante que ele ainda pode ser pago. */
+async function loadPayableOrder(orderNumber: string): Promise<OrderRow> {
   const number = orderNumber.trim().toUpperCase();
   const { data: order, error } = await supabaseAdmin
     .from("store_orders")
     .select(
-      "id, order_number, customer_name, customer_email, customer_phone, customer_document, total, shipping_fee, payment_status, fulfillment_status",
+      "id, order_number, customer_name, customer_email, customer_phone, customer_document, total, shipping_fee, payment_status, fulfillment_status, mp_payment_id, created_at",
     )
     .eq("order_number", number)
     .maybeSingle();
@@ -71,8 +73,123 @@ export async function createPaymentLink(orderNumber: string): Promise<{ url: str
   if (!order) throw new PaymentError("Pedido não encontrado.", 404);
   const o = order as unknown as OrderRow;
   if (o.payment_status === "paid") throw new PaymentError("Este pedido já foi pago.", 409);
-  if (o.fulfillment_status === "cancelled" || o.payment_status === "failed") {
+  if (o.fulfillment_status === "cancelled" || o.payment_status !== "pending") {
     throw new PaymentError("Este pedido foi cancelado. Faça um novo pedido.", 409);
+  }
+  return o;
+}
+
+export type PixCharge = { qr_code: string; qr_code_base64: string; expires_at: string };
+
+type PixPayment = MpPayment & {
+  payment_method_id?: string;
+  date_of_expiration?: string;
+  point_of_interaction?: {
+    transaction_data?: { qr_code?: string; qr_code_base64?: string };
+  };
+};
+
+/** Pagamento Pix já criado para este pedido, se houver. */
+async function currentPix(o: OrderRow): Promise<PixPayment | null> {
+  if (!o.mp_payment_id) return null;
+  const payment = (await fetchPayment(o.mp_payment_id)) as PixPayment | null;
+  if (payment?.payment_method_id !== "pix" || payment.external_reference !== o.order_number) {
+    return null;
+  }
+  if (payment.status === "approved") {
+    throw new PaymentError("Este pedido já foi pago.", 409);
+  }
+  return payment;
+}
+
+function toCharge(payment: PixPayment): PixCharge | null {
+  const data = payment.point_of_interaction?.transaction_data;
+  if (!data?.qr_code || !data.qr_code_base64) return null;
+  return {
+    qr_code: data.qr_code,
+    qr_code_base64: data.qr_code_base64,
+    expires_at: payment.date_of_expiration ?? "",
+  };
+}
+
+function payerNames(fullName: string): [string, string | undefined] {
+  const parts = fullName.trim().split(/\s+/);
+  return [parts[0] ?? fullName, parts.slice(1).join(" ") || undefined];
+}
+
+/** Cria (ou devolve) a cobrança Pix de um pedido, para mostrar o QR Code dentro da loja. */
+export async function createPixPayment(orderNumber: string): Promise<PixCharge> {
+  const o = await loadPayableOrder(orderNumber);
+
+  const previous = await currentPix(o);
+  const reused = previous?.status === "pending" ? toCharge(previous) : null;
+  if (reused) return reused;
+
+  const [firstName, lastName] = payerNames(o.customer_name);
+  const document = (o.customer_document ?? "").replace(/\D/g, "");
+  // Vence junto com a reserva. O Mercado Pago exige pelo menos 30 minutos de validade.
+  const expires = new Date(
+    Math.max(
+      Date.parse(o.created_at) + PREFERENCE_TTL_MINUTES * 60_000,
+      Date.now() + 31 * 60_000,
+    ),
+  );
+
+  const { status, data } = await mpFetch<PixPayment>("/v1/payments", {
+    method: "POST",
+    // A mesma chave devolve o mesmo pagamento; muda só depois que um Pix anterior foi descartado.
+    headers: { "X-Idempotency-Key": `pix-${o.order_number}-${o.mp_payment_id ?? "novo"}` },
+    body: JSON.stringify({
+      transaction_amount: Number(o.total),
+      payment_method_id: "pix",
+      description: `Pedido ${o.order_number} — KYN KIDS`,
+      external_reference: o.order_number,
+      notification_url: `${SITE_URL}/api/mercadopago/webhook`,
+      date_of_expiration: expires.toISOString().replace("Z", "+00:00"),
+      payer: {
+        email: o.customer_email,
+        first_name: firstName,
+        last_name: lastName,
+        ...(document.length === 11
+          ? { identification: { type: "CPF", number: document } }
+          : {}),
+      },
+    }),
+  });
+
+  const charge = status < 300 && data.id ? toCharge(data) : null;
+  if (!charge) {
+    console.error("[MercadoPago] Falha ao criar Pix:", status, JSON.stringify(data).slice(0, 600));
+    throw new PaymentError(
+      "Não foi possível gerar o Pix agora. Tente novamente em instantes.",
+      502,
+    );
+  }
+
+  await supabaseAdmin
+    .from("store_orders")
+    .update({ mp_payment_id: String(data.id), mp_status: "pending", mp_payment_type: "bank_transfer" })
+    .eq("id", o.id);
+  return charge;
+}
+
+/** Cria o link de pagamento com cartão (Checkout Pro) para um pedido que ainda não foi pago. */
+export async function createPaymentLink(orderNumber: string): Promise<{ url: string }> {
+  const o = await loadPayableOrder(orderNumber);
+
+  // Cancela um Pix em aberto, para a cliente não pagar duas vezes.
+  const pix = await currentPix(o);
+  if (pix?.status === "pending") {
+    const { status } = await mpFetch(`/v1/payments/${o.mp_payment_id}`, {
+      method: "PUT",
+      body: JSON.stringify({ status: "cancelled" }),
+    });
+    if (status >= 300) {
+      throw new PaymentError(
+        "Não foi possível trocar a forma de pagamento agora. Tente novamente em instantes.",
+        502,
+      );
+    }
   }
 
   const { data: items, error: itemsError } = await supabaseAdmin
@@ -82,7 +199,7 @@ export async function createPaymentLink(orderNumber: string): Promise<{ url: str
   if (itemsError || !items?.length)
     throw new PaymentError("Não foi possível ler os itens do pedido.", 500);
 
-  const nameParts = o.customer_name.trim().split(/\s+/);
+  const [firstName, lastName] = payerNames(o.customer_name);
   const document = (o.customer_document ?? "").replace(/\D/g, "");
   const expires = new Date(Date.now() + PREFERENCE_TTL_MINUTES * 60_000);
 
@@ -103,8 +220,8 @@ export async function createPaymentLink(orderNumber: string): Promise<{ url: str
       ? { shipments: { cost: Number(o.shipping_fee), mode: "not_specified" } }
       : {}),
     payer: {
-      name: nameParts[0] ?? o.customer_name,
-      surname: nameParts.slice(1).join(" ") || undefined,
+      name: firstName,
+      surname: lastName,
       email: o.customer_email,
       ...(document.length === 11 ? { identification: { type: "CPF", number: document } } : {}),
     },
@@ -117,8 +234,8 @@ export async function createPaymentLink(orderNumber: string): Promise<{ url: str
     },
     auto_return: "approved",
     statement_descriptor: "KYNKIDS",
-    // Boleto demora dias e seguraria o estoque; ficam Pix e cartões.
-    payment_methods: { excluded_payment_types: [{ id: "ticket" }] },
+    // Boleto demora dias e seguraria o estoque; o Pix é pago dentro da própria loja.
+    payment_methods: { excluded_payment_types: [{ id: "ticket" }, { id: "bank_transfer" }] },
     expires: true,
     expiration_date_to: expires.toISOString().replace("Z", "+00:00"),
   };
