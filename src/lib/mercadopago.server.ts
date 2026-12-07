@@ -6,7 +6,8 @@ const API = "https://api.mercadopago.com";
 const PREFERENCE_TTL_MINUTES = 120;
 
 function accessToken(): string {
-  const token = process.env["MERCADOPAGO_ACCESS_TOKEN"];
+  // O Mercado Pago exige o prefixo "APP_USR-" em maiúsculas; colagens no terminal às vezes o trazem em minúsculas.
+  const token = process.env["MERCADOPAGO_ACCESS_TOKEN"]?.trim().replace(/^app_usr-/i, "APP_USR-");
   if (!token) throw new Error("Configuração ausente no servidor: MERCADOPAGO_ACCESS_TOKEN");
   return token;
 }
